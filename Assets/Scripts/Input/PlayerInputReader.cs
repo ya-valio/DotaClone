@@ -10,7 +10,10 @@ public class PlayerInputReader : MonoBehaviour, IInputReader
 
     public Vector2 MousePosition =>
         Mouse.current.position.ReadValue();
-
+    
+    public bool AttackPressed =>
+        inputActions.Player.Attack.WasPressedThisFrame();
+    
     private void Awake()
     {
         inputActions = new PlayerInputActions();
