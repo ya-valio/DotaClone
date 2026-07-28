@@ -7,7 +7,8 @@ public class HeroMovement : MonoBehaviour
     [SerializeField] private float acceleration = 20f;
     [SerializeField] private float stoppingSpeed = 25f;
     [SerializeField] private Animator animator;
-
+    [SerializeField] private GameManager gameManager;
+    
     private Rigidbody rb;
     private IInputReader inputReader;
 
@@ -22,6 +23,9 @@ public class HeroMovement : MonoBehaviour
 
     private void Update()
     {
+        if (gameManager.GameEnded)
+            return;
+
         if (inputReader.MovePressed)
         {
             SetMoveTarget();
@@ -30,6 +34,12 @@ public class HeroMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (gameManager.GameEnded)
+        {
+            Stop();
+            return;
+        }
+
         Move();
 
         float horizontalSpeed = new Vector3(

@@ -15,6 +15,8 @@ public class Health : MonoBehaviour, IDamageable
 
     public Team Team => team;
 
+    public System.Action<Health> OnDeath;
+
     private void Awake()
     {
         currentHealth = maxHealth;
@@ -27,7 +29,9 @@ public class Health : MonoBehaviour, IDamageable
 
         currentHealth -= damage;
 
-        Debug.Log($"{gameObject.name} получил {damage} урона. HP: {currentHealth}");
+        Debug.Log(
+            $"{gameObject.name} получил {damage} урона. HP: {currentHealth}"
+        );
 
         if (currentHealth <= 0f)
         {
@@ -37,9 +41,13 @@ public class Health : MonoBehaviour, IDamageable
 
     private void Die()
     {
+        Debug.Log($"{gameObject.name} УМЕР!");
+
+        OnDeath?.Invoke(this);
+
         Destroy(gameObject);
     }
-    
+
     public void SetTeam(Team newTeam)
     {
         team = newTeam;

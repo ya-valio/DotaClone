@@ -5,7 +5,8 @@ public class HeroCombat : MonoBehaviour
     [SerializeField] private float attackRange = 2f;
     [SerializeField] private float attackDamage = 25f;
     [SerializeField] private Animator animator;
-
+    [SerializeField] private GameManager gameManager;
+    
     private IInputReader inputReader;
     private Health health;
 
@@ -17,6 +18,9 @@ public class HeroCombat : MonoBehaviour
 
     private void Update()
     {
+        if (gameManager.GameEnded)
+            return;
+
         if (inputReader.AttackPressed)
         {
             TryAttack();
