@@ -4,100 +4,103 @@ using Dota.Core;
 
 namespace Dota.Systems
 {
-    // Крип-ИИ: держит цель, пока она жива и в агро; иначе берёт ближайшего врага из сенсора; иначе идёт на трон.
-    // Никаких OverlapSphere - работает только с данными сенсора (World.Sensed), собранными на границе.
-    public sealed class CreepAISystem : ISystem
+    // Ближайший враг в радиусе агро - общий помощник для крип-ИИ и авто-атаки героя.
+    public static class Targeting
     {
-        public void Run(in Tick ctx)
+        public static int? NearestEnemy(World w, UnitData u)
         {
-            World w = ctx.World;
-            foreach (UnitData u in w.Units.Values)
-            {
-                if (u.Kind != UnitKind.Creep || !u.Alive)
-                    continue;
-
-                if (!TargetStillValid(w, u))
-                {
-                    int? next = PickNearestSensedEnemy(w, u);
-                    if (next == null)
-                    {
-                        UnitData throne = w.EnemyThrone(u.Team);
-                        next = throne != null ? throne.Id : (int?)null;
-                    }
-                    u.TargetId = next;
-                }
-            }
-        }
-
-        private static bool TargetStillValid(World w, UnitData u)
-        {
-            if (u.TargetId is int id && w.Units.TryGetValue(id, out UnitData t) && t.Alive)
-                return t.Kind == UnitKind.Throne || Vector3.Distance(u.Position, t.Position) <= u.AggroRange;
-            return false;
-        }
-
-        private static int? PickNearestSensedEnemy(World w, UnitData u)
-        {
-            if (!w.Sensed.TryGetValue(u.Id, out List<int> ids))
-                return null;
-
             int? best = null;
             float bestDist = float.PositiveInfinity;
-            foreach (int id in ids)
+            foreach (UnitData unitData in w.Units.Values)
             {
-                if (!w.Units.TryGetValue(id, out UnitData other) || !other.Alive)
-                    continue;
-                if (other.Team == u.Team || other.Kind == UnitKind.Throne)
+                if (!unitData.Alive || unitData.Team == u.Team || unitData.Kind == UnitKind.Throne)
                     continue;
 
-                float d = Vector3.Distance(u.Position, other.Position);
-                if (d < bestDist)
+                float d = Vector3.Distance(u.Position, unitData.Position);
+                if (d <= u.AggroRange && d < bestDist)
                 {
                     bestDist = d;
-                    best = id;
+                    best = unitData.Id;
                 }
             }
             return best;
         }
     }
 
+    // Крип-ИИ: каждый тик берёт ближайшего врага (крипа/героя) в радиусе агро и держит его целью;
+    // рядом никого - идёт на вражеский трон. Просто и надёжно.
+    public sealed class CreepAISystem : ISystem
+    {
+        private readonly World world;
+
+        public CreepAISystem(World world)
+        {
+            this.world = world;
+        }
+
+        public void Run(float dt)
+        {
+            foreach (UnitData unitData in world.Units.Values)
+            {
+                if (unitData.Kind != UnitKind.Creep || !unitData.Alive)
+                    continue;
+
+                int? enemy = Targeting.NearestEnemy(world, unitData);
+                if (enemy != null)
+                {
+                    unitData.TargetId = enemy;
+                }
+                else
+                {
+                    UnitData throne = world.EnemyThrone(unitData.Team);
+                    unitData.TargetId = throne != null ? throne.Id : (int?)null;
+                }
+            }
+        }
+    }
+
     // Бой: если цель врага в радиусе атаки и кулдаун готов - урон. Единственное место, где HP убывает.
     public sealed class CombatSystem : ISystem
     {
-        public void Run(in Tick ctx)
+        private readonly World world;
+
+        public CombatSystem(World world)
         {
-            foreach (UnitData u in ctx.World.Units.Values)
+            this.world = world;
+        }
+
+        public void Run(float dt)
+        {
+            foreach (UnitData unitData in world.Units.Values)
             {
-                u.WantsAttackAnim = false;
+                if (unitData.AttackTimer > 0f)
+                    unitData.AttackTimer -= dt;
 
-                if (u.AttackTimer > 0f)
-                    u.AttackTimer -= ctx.Dt;
-
-                if (!u.Alive || u.TargetId == null)
+                if (!unitData.Alive || unitData.TargetId == null)
                     continue;
 
-                int id = u.TargetId.Value;
-                if (!ctx.World.Units.TryGetValue(id, out UnitData target) || !target.Alive)
+                int id = unitData.TargetId.Value;
+                if (!world.Units.TryGetValue(id, out UnitData target) || !target.Alive)
                 {
-                    u.TargetId = null;
+                    unitData.TargetId = null;
                     continue;
                 }
 
-                if (target.Team == u.Team)
+                if (target.Team == unitData.Team)
                 {
-                    u.TargetId = null;
+                    unitData.TargetId = null;
                     continue;
                 }
 
-                if (Vector3.Distance(u.Position, target.Position) > u.AttackRange)
-                    continue; // не в радиусе - подойти должна MovementSystem
+                if (Vector3.Distance(unitData.Position, target.Position) > unitData.AttackRange + target.Radius)
+                    continue; // не в радиусе - подойти должна MovementSystem (у крупных целей радиус меряется до поверхности)
 
-                if (u.AttackTimer > 0f)
+                if (unitData.AttackTimer > 0f)
                     continue;
 
-                u.AttackTimer = u.AttackCooldown;
-                u.WantsAttackAnim = true;
-                target.Health -= u.AttackDamage;
+                unitData.AttackTimer = unitData.AttackCooldown;
+                unitData.WantsAttackAnim = true;
+                target.Health -= unitData.AttackDamage;
             }
         }
     }
@@ -106,20 +109,48 @@ namespace Dota.Systems
     // Разница "герой против крипа" уехала в то, КТО выставил цель (PlayerCommandSystem против CreepAISystem).
     public sealed class MovementSystem : ISystem
     {
-        public void Run(in Tick ctx)
+        private readonly World world;
+
+        public MovementSystem(World world)
         {
-            foreach (UnitData u in ctx.World.Units.Values)
+            this.world = world;
+        }
+
+        public void Run(float dt)
+        {
+            foreach (UnitData u in world.Units.Values)
             {
                 if (!u.Alive)
                 {
-                    Decelerate(u, ctx.Dt);
+                    Decelerate(u, dt);
                     continue;
                 }
 
-                Vector3? goal = ResolveGoal(ctx.World, u);
+                // Приказ "иди сюда" выполнен - забываем точку.
+                if (u.TargetId == null && u.MoveGoal is Vector3 mg)
+                {
+                    Vector3 arrived = mg - u.Position;
+                    arrived.y = 0f;
+                    if (arrived.magnitude < 0.2f)
+                        u.MoveGoal = null;
+                }
+
+                // Куда смотреть: на цель боя (даже стоя в упор), иначе в точку приказа.
+                // Нет ни того, ни другого - FacingYaw не трогаем, юнит держит текущий поворот.
+                Vector3? faceAt = FacePoint(world, u);
+                if (faceAt != null)
+                {
+                    Vector3 look = faceAt.Value - u.Position;
+                    look.y = 0f;
+                    if (look.sqrMagnitude > 0.0001f)
+                        u.FacingYaw = Quaternion.LookRotation(look).eulerAngles.y;
+                }
+
+                // Куда идти: к цели, пока дальше радиуса атаки; в радиусе - стоим (уже развёрнуты). Иначе точка приказа.
+                Vector3? goal = ResolveMove(world, u);
                 if (goal == null)
                 {
-                    Decelerate(u, ctx.Dt);
+                    Decelerate(u, dt);
                     continue;
                 }
 
@@ -128,26 +159,32 @@ namespace Dota.Systems
 
                 if (flat.magnitude < 0.1f)
                 {
-                    Decelerate(u, ctx.Dt);
+                    Decelerate(u, dt);
                     continue;
                 }
 
                 Vector3 dir = flat.normalized;
-                u.FacingYaw = Quaternion.LookRotation(dir).eulerAngles.y;
-
-                Vector3 target = dir * u.MoveSpeed;
-                u.DesiredVelocity = Vector3.MoveTowards(u.DesiredVelocity, target, u.Acceleration * ctx.Dt);
+                u.DesiredVelocity = Vector3.MoveTowards(u.DesiredVelocity, dir * u.MoveSpeed, u.Acceleration * dt);
             }
         }
 
-        private static Vector3? ResolveGoal(World w, UnitData u)
+        // На что смотреть: живая цель боя или точка приказа.
+        private static Vector3? FacePoint(World w, UnitData u)
+        {
+            if (u.TargetId is int id && w.Units.TryGetValue(id, out UnitData t) && t.Alive)
+                return t.Position;
+            return u.MoveGoal;
+        }
+
+        // Куда двигаться: к цели, пока не в радиусе атаки; иначе точка приказа; иначе стоять.
+        private static Vector3? ResolveMove(World w, UnitData u)
         {
             if (u.TargetId is int id && w.Units.TryGetValue(id, out UnitData t) && t.Alive)
             {
                 float d = Vector3.Distance(u.Position, t.Position);
-                return d <= u.AttackRange ? (Vector3?)null : t.Position; // в радиусе атаки - стоим и бьём
+                return d <= u.AttackRange + t.Radius ? (Vector3?)null : t.Position;
             }
-            return u.MoveGoal; // иначе идём в точку приказа игрока
+            return u.MoveGoal;
         }
 
         private static void Decelerate(UnitData u, float dt)
@@ -160,24 +197,26 @@ namespace Dota.Systems
     // Именно из-за того, что раньше это жило в Health.Die вместе с Destroy, смерть героя запирала игру.
     public sealed class DeathSystem : ISystem
     {
+        private readonly World world;
         private readonly IUnitSink sink;
         private readonly List<int> dead = new List<int>();
 
-        public DeathSystem(IUnitSink sink)
+        public DeathSystem(World world, IUnitSink sink)
         {
+            this.world = world;
             this.sink = sink;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
             dead.Clear();
-            foreach (UnitData u in ctx.World.Units.Values)
+            foreach (UnitData u in world.Units.Values)
                 if (u.Alive && u.Health <= 0f)
                     dead.Add(u.Id);
 
             foreach (int id in dead)
             {
-                if (!ctx.World.Units.TryGetValue(id, out UnitData u))
+                if (!world.Units.TryGetValue(id, out UnitData u))
                     continue;
 
                 u.Alive = false;
@@ -202,13 +241,20 @@ namespace Dota.Systems
     // Победа: просто читает Alive тронов. Без событий с payload - смотрит на данные.
     public sealed class WinConditionSystem : ISystem
     {
-        public void Run(in Tick ctx)
+        private readonly World world;
+
+        public WinConditionSystem(World world)
         {
-            MatchState m = ctx.World.Match;
+            this.world = world;
+        }
+
+        public void Run(float dt)
+        {
+            MatchState m = world.Match;
             if (m.Over)
                 return;
 
-            foreach (UnitData u in ctx.World.Units.Values)
+            foreach (UnitData u in world.Units.Values)
             {
                 if (u.Kind == UnitKind.Throne && !u.Alive)
                 {
@@ -223,17 +269,19 @@ namespace Dota.Systems
     // Спавн волн: система решает КОГДА, фабрика (Unity) - ГДЕ и ЧТО.
     public sealed class SpawnSystem : ISystem
     {
+        private readonly World world;
         private readonly IUnitFactory factory;
 
-        public SpawnSystem(IUnitFactory factory)
+        public SpawnSystem(World world, IUnitFactory factory)
         {
+            this.world = world;
             this.factory = factory;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
-            MatchState m = ctx.World.Match;
-            m.SpawnTimer -= ctx.Dt;
+            MatchState m = world.Match;
+            m.SpawnTimer -= dt;
             if (m.SpawnTimer > 0f)
                 return;
 
@@ -245,9 +293,16 @@ namespace Dota.Systems
     // После конца матча: обнулить желаемую скорость всем. Дальше PhysicsWriteSystem применит остановку к телам.
     public sealed class FreezeSystem : ISystem
     {
-        public void Run(in Tick ctx)
+        private readonly World world;
+
+        public FreezeSystem(World world)
         {
-            foreach (UnitData u in ctx.World.Units.Values)
+            this.world = world;
+        }
+
+        public void Run(float dt)
+        {
+            foreach (UnitData u in world.Units.Values)
                 u.DesiredVelocity = Vector3.zero;
         }
     }

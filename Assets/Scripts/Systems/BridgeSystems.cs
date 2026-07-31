@@ -3,32 +3,26 @@ using Dota.Core;
 
 namespace Dota.Systems
 {
-    // ВХОД: перелить физику (позицию тел) и сенсоры в данные мира.
+    // ВХОД: перелить позицию тел из физики в данные мира.
     public sealed class PhysicsReadSystem : ISystem
     {
+        private readonly World world;
         private readonly Bindings bindings;
 
-        public PhysicsReadSystem(Bindings bindings)
+        public PhysicsReadSystem(World world, Bindings bindings)
         {
+            this.world = world;
             this.bindings = bindings;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
             foreach (KeyValuePair<int, IBody> kv in bindings.Bodies)
             {
-                if (!ctx.World.Units.TryGetValue(kv.Key, out UnitData u))
+                if (!world.Units.TryGetValue(kv.Key, out UnitData u))
                     continue;
 
                 u.Position = kv.Value.Position;
-
-                if (!ctx.World.Sensed.TryGetValue(kv.Key, out List<int> buffer))
-                {
-                    buffer = new List<int>();
-                    ctx.World.Sensed[kv.Key] = buffer;
-                }
-                buffer.Clear();
-                buffer.AddRange(kv.Value.Sensed);
             }
         }
     }
@@ -36,18 +30,20 @@ namespace Dota.Systems
     // ВХОД: приказ игрока (кадровый). Ставит намерения на данные героя.
     public sealed class PlayerCommandSystem : ISystem
     {
+        private readonly World world;
         private readonly Bindings bindings;
 
-        public PlayerCommandSystem(Bindings bindings)
+        public PlayerCommandSystem(World world, Bindings bindings)
         {
+            this.world = world;
             this.bindings = bindings;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
-            if (ctx.World.Match.Over || bindings.PlayerInput == null)
+            if (world.Match.Over || bindings.PlayerInput == null)
                 return;
-            if (!ctx.World.Units.TryGetValue(bindings.HeroId, out UnitData hero) || !hero.Alive)
+            if (!world.Units.TryGetValue(bindings.HeroId, out UnitData hero) || !hero.Alive)
                 return;
 
             PlayerCommand cmd = bindings.PlayerInput.Read();
@@ -68,40 +64,51 @@ namespace Dota.Systems
     // ВЫХОД: отдать желаемую скорость и поворот телам.
     public sealed class PhysicsWriteSystem : ISystem
     {
+        private readonly World world;
         private readonly Bindings bindings;
 
-        public PhysicsWriteSystem(Bindings bindings)
+        public PhysicsWriteSystem(World world, Bindings bindings)
         {
+            this.world = world;
             this.bindings = bindings;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
             foreach (KeyValuePair<int, IBody> kv in bindings.Bodies)
             {
-                if (!ctx.World.Units.TryGetValue(kv.Key, out UnitData u))
+                if (!world.Units.TryGetValue(kv.Key, out UnitData u))
                     continue;
                 kv.Value.Apply(u.DesiredVelocity, u.FacingYaw);
             }
         }
     }
+    
+    //model
+    //controller
+    //view
 
     // ВЫХОД: погнать данные в Animator каждого юнита.
     public sealed class ViewSyncSystem : ISystem
     {
+        private readonly World world;
         private readonly Bindings bindings;
 
-        public ViewSyncSystem(Bindings bindings)
+        public ViewSyncSystem(World world, Bindings bindings)
         {
+            this.world = world;
             this.bindings = bindings;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
             foreach (KeyValuePair<int, IUnitView> kv in bindings.Views)
             {
-                if (ctx.World.Units.TryGetValue(kv.Key, out UnitData u))
+                if (world.Units.TryGetValue(kv.Key, out UnitData u))
+                {
                     kv.Value.Render(u);
+                    u.WantsAttackAnim = false; // одноразовый триггер: гасим сразу после показа, чтобы не сработал дважды
+                }
             }
         }
     }
@@ -109,23 +116,25 @@ namespace Dota.Systems
     // ВЫХОД: экран результата. Читает MatchState, показывает панель один раз. Без событий.
     public sealed class MatchEndView : ISystem
     {
+        private readonly World world;
         private readonly GameResultUI ui;
         private bool shown;
 
-        public MatchEndView(GameResultUI ui)
+        public MatchEndView(World world, GameResultUI ui)
         {
+            this.world = world;
             this.ui = ui;
         }
 
-        public void Run(in Tick ctx)
+        public void Run(float dt)
         {
-            if (shown || !ctx.World.Match.Over || ui == null)
+            if (shown || !world.Match.Over || ui == null)
                 return;
 
             shown = true;
 
             // Radiant - команда игрока: победа, если пал трон Dire.
-            if (ctx.World.Match.Winner == Team.Radiant)
+            if (world.Match.Winner == Team.Radiant)
                 ui.ShowVictory();
             else
                 ui.ShowDefeat();

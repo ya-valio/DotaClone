@@ -1060,9 +1060,6 @@ GameObject:
   - component: {fileID: 29577190658337505}
   - component: {fileID: 6646083295039377161}
   - component: {fileID: 1475346412773013554}
-  - component: {fileID: 7227620993198793720}
-  - component: {fileID: 8056813052264744696}
-  - component: {fileID: 422099200007645515}
   m_Layer: 0
   m_Name: DireCreep
   m_TagString: Untagged
@@ -1156,53 +1153,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5255461, y: 1.2064713, z: 0.5100422}
   m_Center: {x: -0.019671917, y: 0.6496859, z: 0.03679943}
---- !u!114 &7227620993198793720
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7497711323421171029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e495388456107149a9cf68a07100d26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxHealth: 100
-  team: 1
---- !u!114 &8056813052264744696
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7497711323421171029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aab63fc7219258a419f1acfdd6c07be7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  aggroRange: 5
-  attackRange: 1.5
-  attackDamage: 10
-  attackCooldown: 1
-  animator: {fileID: 6721349873525370125}
---- !u!114 &422099200007645515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7497711323421171029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c40f75b30d916348a6a0f59c3d099b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 3
-  acceleration: 20
-  stoppingSpeed: 25
-  animator: {fileID: 6721349873525370125}
 --- !u!1 &7541793957778705530
 GameObject:
   m_ObjectHideFlags: 0

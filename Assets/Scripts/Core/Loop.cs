@@ -1,22 +1,10 @@
 namespace Dota.Core
 {
-    // Контекст одного тика: мир + шаг времени. Передаётся системам по ссылке.
-    public readonly struct Tick
-    {
-        public readonly World World;
-        public readonly float Dt;
-
-        public Tick(World world, float dt)
-        {
-            World = world;
-            Dt = dt;
-        }
-    }
-
     // Одна система = одна ответственность. Читает вход и данные, мутирует данные.
+    // Получает только шаг времени; World системе даётся в конструкторе.
     public interface ISystem
     {
-        void Run(in Tick ctx);
+        void Run(float dt);
     }
 
     // "Полноценный контроллер": держит мир и конвейеры систем, сам ничего не тикает.
@@ -40,16 +28,14 @@ namespace Dota.Core
         {
             // Конец матча = смена набора систем, а не флаг GameEnded в каждом мувере.
             ISystem[] pipeline = world.Match.Over ? endedSystems : fixedSystems;
-            Tick ctx = new Tick(world, dt);
             for (int i = 0; i < pipeline.Length; i++)
-                pipeline[i].Run(in ctx);
+                pipeline[i].Run(dt);
         }
 
         public void FrameTick(float dt)
         {
-            Tick ctx = new Tick(world, dt);
             for (int i = 0; i < frameSystems.Length; i++)
-                frameSystems[i].Run(in ctx);
+                frameSystems[i].Run(dt);
         }
     }
 }

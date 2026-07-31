@@ -32,11 +32,11 @@ namespace Dota.Adapters
             if (actions.Player.Attack.WasPressedThisFrame()
                 && Physics.Raycast(cam.ScreenPointToRay(screen), out RaycastHit hit))
             {
-                UnitBody body = hit.collider.GetComponentInParent<UnitBody>();
-                if (body != null)
+                UnitRef unit = hit.collider.GetComponentInParent<UnitRef>();
+                if (unit != null)
                 {
                     cmd.Attack = true;
-                    cmd.AttackTargetId = body.Id;
+                    cmd.AttackTargetId = unit.Id;
                 }
             }
 
@@ -45,17 +45,25 @@ namespace Dota.Adapters
 
         private void Awake()
         {
-            actions = new PlayerInputActions();
+            EnsureActions();
         }
 
         private void OnEnable()
         {
+            EnsureActions();
             actions.Enable();
         }
 
         private void OnDisable()
         {
-            actions.Disable();
+            if (actions != null)
+                actions.Disable();
+        }
+
+        private void EnsureActions()
+        {
+            if (actions == null)
+                actions = new PlayerInputActions();
         }
     }
 }

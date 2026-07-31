@@ -9,6 +9,12 @@ namespace Dota.Core
 
     // Чистые данные одного юнита. Ни одной ссылки на MonoBehaviour.
     // sim ЧИТАЕТ Position (вход от физики) и ПИШЕТ DesiredVelocity / FacingYaw / WantsAttackAnim (выход телу и вью).
+    
+    //entity
+    // - health
+    // - damage
+    // - isDead
+    //CheckHealthSystem -> entities.GetAll<HealthComponent>().NoneOf<DeadComponent> 
     public sealed class UnitData
     {
         public int Id;
@@ -32,6 +38,7 @@ namespace Dota.Core
         public float AttackCooldown;
         public float AttackTimer;
         public float AggroRange;
+        public float Radius;      // «толщина» цели: для крупного объекта (трона) радиус атаки меряется до поверхности, а не до центра. Юниты - 0.
 
         public int? TargetId;     // кого бить (герой - по клику, крип - по агро / трон)
         public Vector3? MoveGoal; // куда идти, если цели нет (точка приказа игрока)
@@ -51,7 +58,6 @@ namespace Dota.Core
     public sealed class World
     {
         public readonly Dictionary<int, UnitData> Units = new Dictionary<int, UnitData>();
-        public readonly Dictionary<int, List<int>> Sensed = new Dictionary<int, List<int>>(); // id -> кто в его триггере агро
         public readonly MatchState Match = new MatchState();
 
         private int nextId = 1;
@@ -66,7 +72,6 @@ namespace Dota.Core
         public void Remove(int id)
         {
             Units.Remove(id);
-            Sensed.Remove(id);
         }
 
         public UnitData EnemyThrone(Team of)

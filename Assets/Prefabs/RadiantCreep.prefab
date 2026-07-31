@@ -617,9 +617,6 @@ GameObject:
   - component: {fileID: 3790865524456311328}
   - component: {fileID: 2542593664212955910}
   - component: {fileID: 649424706508573726}
-  - component: {fileID: 7802939882355628038}
-  - component: {fileID: 3911751829366147654}
-  - component: {fileID: -7767186243878004374}
   m_Layer: 0
   m_Name: RadiantCreep
   m_TagString: Untagged
@@ -713,53 +710,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5560212, y: 1.2593813, z: 0.6053858}
   m_Center: {x: -0.2219894, y: 0.59914374, z: 0.06248331}
---- !u!114 &7802939882355628038
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3201927528181572094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e495388456107149a9cf68a07100d26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxHealth: 100
-  team: 0
---- !u!114 &3911751829366147654
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3201927528181572094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aab63fc7219258a419f1acfdd6c07be7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  aggroRange: 5
-  attackRange: 1.5
-  attackDamage: 50
-  attackCooldown: 1
-  animator: {fileID: 5961783632894246616}
---- !u!114 &-7767186243878004374
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3201927528181572094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c40f75b30d916348a6a0f59c3d099b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 10
-  acceleration: 20
-  stoppingSpeed: 25
-  animator: {fileID: 5961783632894246616}
 --- !u!1 &3329418119606748342
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,14 +1,12 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Dota.Core
 {
-    // Тело: вход (позиция из физики, кто в сенсоре) и выход (скорость, поворот).
+    // Тело: вход (позиция из физики) и выход (скорость, поворот).
     // Реализуется тонким MonoBehaviour. Никакой игровой логики за портом нет.
     public interface IBody
     {
         Vector3 Position { get; }
-        IReadOnlyList<int> Sensed { get; }
         void Apply(Vector3 velocity, float yaw);
     }
 

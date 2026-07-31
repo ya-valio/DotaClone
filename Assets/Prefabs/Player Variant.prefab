@@ -92,11 +92,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f4d5b1554874f4641b976eb7cedda8c0, type: 3}
---- !u!95 &2117456881358549596 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f4d5b1554874f4641b976eb7cedda8c0, type: 3}
-  m_PrefabInstance: {fileID: 5478666851449147341}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5441081741800957990 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f4d5b1554874f4641b976eb7cedda8c0, type: 3}
@@ -174,12 +169,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5127665253469060, guid: 04dadcfb8f3a78347aff46020e1aae74, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4553903500241696400}
-    - targetCorrespondingSourceObject: {fileID: 5127665253469060, guid: 04dadcfb8f3a78347aff46020e1aae74, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 3284187233096510763}
-    - targetCorrespondingSourceObject: {fileID: 5127665253469060, guid: 04dadcfb8f3a78347aff46020e1aae74, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8554521304274423677}
   m_SourcePrefab: {fileID: 100100000, guid: 04dadcfb8f3a78347aff46020e1aae74, type: 3}
 --- !u!4 &4247078966936782981 stripped
 Transform:
@@ -261,31 +250,3 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 2.975131, z: 1}
   m_Center: {x: 0, y: 0.9875655, z: 0}
---- !u!114 &3284187233096510763
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6198238815798599278}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19e281621d8ef1b4ba02ac8a9d566286, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 5
-  acceleration: 20
-  stoppingSpeed: 25
-  animator: {fileID: 2117456881358549596}
---- !u!114 &8554521304274423677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6198238815798599278}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1ed8c9252df7f9d4d8be5a66ad550a11, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 

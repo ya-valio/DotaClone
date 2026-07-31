@@ -8,6 +8,12 @@ namespace Dota.Adapters
     {
         [SerializeField] private Animator animator;
 
+        private void Awake()
+        {
+            if (animator == null)
+                animator = GetComponentInChildren<Animator>();
+        }
+
         public void Render(UnitData data)
         {
             if (animator == null)

@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 7930355022230781898}
   - component: {fileID: 6458615369044324463}
   - component: {fileID: 9098796530144576677}
-  - component: {fileID: 3493459449278974783}
-  - component: {fileID: 275199563537785219}
+  - component: {fileID: 864085659826977845}
   m_Layer: 0
   m_Name: ThroneRadiant
   m_TagString: Untagged
@@ -88,8 +87,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &3493459449278974783
-MeshCollider:
+--- !u!65 &864085659826977845
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -106,21 +105,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -4169562715195106651, guid: 8bff331403cc0814cbe5729c718c5707, type: 3}
---- !u!114 &275199563537785219
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7297405126589588848}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e495388456107149a9cf68a07100d26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxHealth: 1000
-  team: 0
+  serializedVersion: 3
+  m_Size: {x: 5.3973017, y: 3.796804, z: 3.2607431}
+  m_Center: {x: -0.03234279, y: 1.8984015, z: -0.0000076293945}
