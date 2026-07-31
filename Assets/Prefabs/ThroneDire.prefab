@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 2167358650975195431}
   - component: {fileID: 3007237561127018114}
   - component: {fileID: 1035596918339725896}
-  - component: {fileID: 1409213602858221832}
-  - component: {fileID: 2175414961900459886}
+  - component: {fileID: 6863693602034131134}
   m_Layer: 0
   m_Name: ThroneDire
   m_TagString: Untagged
@@ -88,8 +87,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &1409213602858221832
-MeshCollider:
+--- !u!65 &6863693602034131134
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -106,21 +105,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 6449734609652226793, guid: 6c31dd6049ce38043b25661864744ba9, type: 3}
---- !u!114 &2175414961900459886
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1540180053291125661}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e495388456107149a9cf68a07100d26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxHealth: 1000
-  team: 1
+  serializedVersion: 3
+  m_Size: {x: 6.953909, y: 6.4056315, z: 4.732313}
+  m_Center: {x: -0.8662976, y: 3.2028105, z: -0.15146339}
